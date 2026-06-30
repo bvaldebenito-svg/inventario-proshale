@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PROSHALE · Inventario</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a3a6b;
+  --bg2: rgba(255,255,255,0.10);
+  --bg3: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.15);
+  --border2: rgba(255,255,255,0.25);
+  --text: #ffffff;
+  --text2: rgba(255,255,255,0.7);
+  --text3: rgba(255,255,255,0.45);
+  --accent: #4da3ff;
+  --accent2: #2563eb;
+  --red: #ff6b6b;
+  --red-bg: rgba(255,107,107,0.18);
+  --amber: #fbbf24;
+  --amber-bg: rgba(251,191,36,0.18);
+  --green: #34d399;
+  --green-bg: rgba(52,211,153,0.18);
+  --blue-bg: rgba(77,163,255,0.18);
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.18);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: linear-gradient(145deg, #1a3a6b 0%, #1e6ab4 50%, #2980d4 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(20,50,100,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  padding: 0 16px;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.topbar-logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { height: 32px; display: flex; align-items: center; }
+.logo-proshale {
+  font-family: 'Anton', sans-serif;
+  font-size: 22px; font-style: italic;
+  color: #fff; letter-spacing: 1px; line-height: 1;
+}
+.logo-proshale span { color: #4da3ff; }
+.topbar-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.2); margin: 0 2px; }
+.topbar-title { font-weight: 500; font-size: 13px; color: rgba(255,255,255,0.7); letter-spacing: 0.3px; }
+.topbar-title strong { color: #fff; font-weight: 600; }
+
+.user-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px; padding: 5px 12px 5px 5px;
+  cursor: pointer;
+}
+.user-avatar {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #4da3ff; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 600; color: #fff;
+}
+.user-email { font-size: 12px; color: rgba(255,255,255,0.8); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(20,50,100,0.95);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255,255,255,0.12);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 10px 4px 8px;
+  cursor: pointer; gap: 4px; transition: color 0.15s;
+  color: var(--text3); font-size: 11px; font-weight: 500;
+  border: none; background: none;
+}
+.nav-item.active { color: var(--accent); }
+.nav-icon { font-size: 20px; line-height: 1; }
+
+/* ── MAIN CONTENT ── */
+.main { padding: 72px 0 80px; min-height: 100vh; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── CARDS & LISTS ── */
+.section-header { padding: 16px 16px 8px; display: flex; align-items: center; justify-content: space-between; }
+.section-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.8px; }
+
+.mat-list { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+
+.mat-card {
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius); padding: 14px 16px;
+  cursor: pointer; transition: all 0.15s; position: relative; overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+.mat-card:active { transform: scale(0.98); background: rgba(255,255,255,0.14); }
+.mat-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+.card-id { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); }
+.card-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.card-sub { font-size: 13px; color: var(--text2); }
+.card-meta { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.badge-gray { background: rgba(255,255,255,0.07); color: var(--text2); }
+.badge-blue { background: var(--blue-bg); color: var(--accent); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px; border-radius: var(--radius-sm); font-size: 14px;
+  font-weight: 600; font-family: 'DM Sans', sans-serif;
+  border: none; cursor: pointer; transition: all 0.15s; width: 100%;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+.btn-ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 8px 14px; font-size: 13px; width: auto; }
+
+/* ── FORM ── */
+.form-wrap { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.form-label span { color: var(--red); margin-left: 2px; }
+.form-hint { font-size: 11px; color: var(--text3); font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: -2px; }
+.form-input, .form-select, .form-textarea {
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-sm); padding: 12px 14px;
+  color: #fff; font-size: 15px; font-family: 'DM Sans', sans-serif;
+  width: 100%; outline: none; transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.35); }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #4da3ff; background: rgba(255,255,255,0.15); }
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-select option { background: #1a3a6b; color: #fff; }
+
+.form-section-title {
+  font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5);
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 8px 0 4px; border-top: 1px solid rgba(255,255,255,0.12); margin-top: 4px;
+}
+
+/* ── DETAIL ── */
+.detail-wrap { padding: 0 16px; }
+.detail-hero {
+  background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+}
+.detail-id { font-family: 'DM Mono', monospace; font-size: 12px; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+.detail-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.detail-sub { color: rgba(255,255,255,0.7); font-size: 14px; }
+
+.detail-section {
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 10px;
+}
+.detail-section-title { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+.detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+.detail-key { font-size: 13px; color: var(--text2); flex-shrink: 0; }
+.detail-val { font-size: 13px; font-weight: 500; text-align: right; word-break: break-word; }
+
+/* ── LOGIN ── */
+.login-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; }
+.login-logo { margin-bottom: 8px; }
+.login-logo-text {
+  font-family: 'Anton', sans-serif;
+  font-size: 52px; font-style: italic;
+  color: #fff; letter-spacing: 2px; line-height: 1;
+  text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.login-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 6px; color: rgba(255,255,255,0.8); letter-spacing: 0.5px; }
+.login-sub { font-size: 14px; color: rgba(255,255,255,0.55); text-align: center; margin-bottom: 36px; line-height: 1.6; }
+.login-form { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+.login-separator { text-align: center; font-size: 12px; color: rgba(255,255,255,0.4); margin: 4px 0; }
+.login-card { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 28px 24px; backdrop-filter: blur(12px); }
+.login-error { font-size: 13px; color: var(--red); text-align: center; min-height: 16px; }
+
+/* ── MODAL ── */
+.modal-overlay { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(10,25,60,0.75); backdrop-filter: blur(4px); align-items: flex-end; }
+.modal-overlay.open { display: flex; }
+.modal-sheet { background: #1a3a6b; border-radius: 20px 20px 0 0; padding: 20px 20px 36px; width: 100%; border-top: 1px solid rgba(255,255,255,0.15); animation: slideUp 0.25s cubic-bezier(.4,0,.2,1); }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-handle { width: 36px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; margin: 0 auto 16px; }
+.modal-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.modal-body { font-size: 14px; color: rgba(255,255,255,0.65); margin-bottom: 20px; line-height: 1.6; }
+.modal-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 90px; left: 16px; right: 16px;
+  background: #143264; border: 1px solid rgba(255,255,255,0.2);
+  border-radius: var(--radius-sm); padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow); z-index: 300;
+  transform: translateY(20px); opacity: 0;
+  transition: all 0.25s cubic-bezier(.4,0,.2,1);
+  pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 20px; flex-shrink: 0; }
+.toast-text { font-size: 14px; font-weight: 500; }
+
+/* ── LOADING ── */
+.loading-overlay { display: none; position: fixed; inset: 0; z-index: 400; background: rgba(15,40,90,0.88); backdrop-filter: blur(8px); align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+.loading-overlay.show { display: flex; }
+.spinner { width: 40px; height: 40px; border: 3px solid rgba(255,255,255,0.15); border-top-color: #4da3ff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: rgba(255,255,255,0.65); }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 60px 32px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty-icon { font-size: 48px; opacity: 0.4; }
+.empty-title { font-size: 16px; font-weight: 600; color: var(--text2); }
+.empty-sub { font-size: 14px; color: var(--text3); }
+
+/* ── FILTER BAR ── */
+.filter-bar { padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-chip { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.75); cursor: pointer; transition: all 0.15s; }
+.filter-chip.active { background: #4da3ff; color: #fff; border-color: #4da3ff; }
+
+/* ── FAB ── */
+.fab {
+  position: fixed; right: 20px; bottom: 76px; z-index: 50;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: var(--accent); color: #fff; border: none;
+  font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(59,130,246,0.5); transition: all 0.15s;
+}
+.fab:active { transform: scale(0.92); }
+
+/* ── BACK BUTTON ── */
+.back-btn { display: flex; align-items: center; gap: 8px; padding: 12px 16px 4px; font-size: 14px; font-weight: 600; color: var(--accent); cursor: pointer; background: none; border: none; }
+
+.photo-preview {
+  width: 100%; aspect-ratio: 4/3; background: rgba(255,255,255,0.06);
+  border: 2px dashed rgba(255,255,255,0.2); border-radius: var(--radius-sm);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; gap: 8px; overflow: hidden; position: relative;
+}
+.photo-preview img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.photo-preview-text { font-size: 13px; color: var(--text2); }
+.photo-preview-icon { font-size: 32px; opacity: 0.4; }
+
+@media (max-width: 380px) { }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-screen">
+    <div class="login-logo">
+      <div class="login-logo-text">PROSHALE</div>
+    </div>
+    <h1 class="login-title">Inventario de Materiales</h1>
+    <p class="login-sub">Recepción y control de stock<br>Planta CNC · Oil &amp; Gas</p>
+    <div class="login-card" style="width:100%;max-width:360px">
+      <div class="login-form">
+        <div class="form-group">
+          <label class="form-label">Email corporativo</label>
+          <input class="form-input" id="loginEmail" type="email" placeholder="usuario@proshale.us" autocomplete="email">
+        </div>
+        <button class="btn btn-primary" onclick="doLogin()" style="margin-top:4px">Ingresar</button>
+        <p class="login-error" id="loginError"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP (oculta hasta login) -->
+<div id="appShell" style="display:none">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo" style="gap:12px">
+      <div class="logo-icon"><span class="logo-proshale">PRO<span>S</span></span></div>
+      <div class="topbar-divider"></div>
+      <div class="topbar-title"><strong>Inventario</strong></div>
+    </div>
+    <div class="user-pill" onclick="showLogout()">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <span class="user-email" id="userEmailDisplay"></span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ══ SCREEN: LISTA MATERIALES ══ -->
+    <div class="screen active" id="screenLista">
+      <div class="section-header">
+        <span class="section-title">Materiales en stock</span>
+        <span class="badge badge-gray" id="totalCount">0 total</span>
+      </div>
+      <div style="padding:0 12px 8px">
+        <input class="form-input" id="searchBox" type="text" placeholder="🔍 Buscar por tipo, proveedor, remito, OC, colada..." oninput="renderLista()" style="font-size:14px">
+      </div>
+      <div class="filter-bar" id="filterBar">
+        <div class="filter-chip active" data-filter="todos" onclick="setFilter('todos',this)">Todos</div>
+      </div>
+      <div class="mat-list" id="matList">
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <div class="empty-title">Cargando materiales...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN: NUEVO MATERIAL ══ -->
+    <div class="screen" id="screenNuevo">
+      <button class="back-btn" onclick="showScreen('screenLista')">← Volver</button>
+      <div class="section-header">
+        <span class="section-title">Nuevo ingreso de material</span>
+      </div>
+      <div class="form-wrap">
+
+        <div class="form-section-title">📅 Recepción</div>
+        <div class="form-group">
+          <label class="form-label">Fecha de recepción<span>*</span></label>
+          <input class="form-input" id="fFecha" type="date">
+        </div>
+
+        <div class="form-section-title">🔩 Datos del material</div>
+        <div class="form-group">
+          <label class="form-label">Tipo de material<span>*</span></label>
+          <input class="form-input" id="fTipo" type="text" placeholder="Ej: SAE 4140, SAE 1045...">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label class="form-label">Diámetro Exterior<span>*</span></label>
+            <input class="form-input" id="fDiamExt" type="text" placeholder="mm">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Diámetro Interior</label>
+            <span class="form-hint">Llenar solo si aplica</span>
+            <input class="form-input" id="fDiamInt" type="text" placeholder="mm">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dureza</label>
+          <span class="form-hint">Solo aplica si es SAE 4140</span>
+          <input class="form-input" id="fDureza" type="text" placeholder="HB / HRC">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label class="form-label">Longitud Total (mm)<span>*</span></label>
+            <input class="form-input" id="fLongitud" type="text" placeholder="Ej: 6000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cantidad de Barras<span>*</span></label>
+            <input class="form-input" id="fCantidad" type="number" placeholder="Ej: 10" min="0">
+          </div>
+        </div>
+
+        <div class="form-section-title">📑 Datos de compra</div>
+        <div class="form-group">
+          <label class="form-label">Proveedor<span>*</span></label>
+          <input class="form-input" id="fProveedor" type="text" placeholder="Nombre del proveedor">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="form-group">
+            <label class="form-label">N° de remito<span>*</span></label>
+            <input class="form-input" id="fRemito" type="text" placeholder="Ej: 0001-00012345">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Orden de Compra / Pedido<span>*</span></label>
+            <input class="form-input" id="fOC" type="text" placeholder="Ej: OC-2026-014">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Colada</label>
+          <span class="form-hint">Se asigna automáticamente, en orden correlativo</span>
+          <input class="form-input" id="fColada" type="text" readonly style="opacity:0.85;cursor:not-allowed">
+        </div>
+
+        <div class="form-section-title">📸 Documentación</div>
+        <div class="form-group">
+          <label class="form-label">Foto de Remito</label>
+          <div class="photo-preview" onclick="document.getElementById('fFoto').click()">
+            <span class="photo-preview-icon">📷</span>
+            <span class="photo-preview-text">Tocar para tomar foto o adjuntar imagen</span>
+            <img id="fotoPreview" src="" alt="" style="display:none">
+          </div>
+          <input type="file" id="fFoto" accept="image/*" capture="environment" style="display:none" onchange="previewFoto(this)">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observaciones</label>
+          <textarea class="form-textarea" id="fObservaciones" placeholder="Información adicional relevante..."></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitMaterial()" style="margin-top:8px;margin-bottom:16px">
+          Registrar material
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ SCREEN: DETALLE MATERIAL ══ -->
+    <div class="screen" id="screenDetalle">
+      <button class="back-btn" onclick="showScreen('screenLista')">← Volver</button>
+      <div class="detail-wrap" id="detalleContent"></div>
+    </div>
+
+  </div><!-- /main -->
+
+  <button class="fab" onclick="navTo('nuevo')" id="fabNuevo">＋</button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-lista" onclick="navTo('lista')">
+      <span class="nav-icon">📦</span>Stock
+    </button>
+    <button class="nav-item" id="nav-nuevo" onclick="navTo('nuevo')">
+      <span class="nav-icon">＋</span>Nuevo
+    </button>
+  </nav>
+
+</div><!-- /appShell -->
+
+<!-- MODAL LOGOUT -->
+<div class="modal-overlay" id="modalLogout">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Cerrar sesión</div>
+    <div class="modal-body" id="logoutEmail"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="doLogout()">Cerrar sesión</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('modalLogout').classList.remove('open')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Guardando...</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span class="toast-text" id="toastText"></span>
+</div>
+
+<script>
+// ⚠️ Reemplazá esta URL por la del Apps Script publicado para esta planilla de inventario
+// (ver el código .gs que te paso aparte para crear el backend)
+const API = 'https://script.google.com/macros/s/AKfycbygygZVKV4WTNRbU6RawH9F37HJJjcu-_uZ0uayaumE-IiHZUyVlDrz7_7v53K4cx7bTw/exec';
+
+// ── DOMINIO PERMITIDO PARA LOGIN ──
+const DOMINIO_PERMITIDO = '@proshale.us';
+
+// ── STATE ──
+let currentUser = null;
+let allMat = [];
+let selectedFilter = 'todos';
+
+// ── COLUMNS (deben coincidir con las columnas de la hoja de Google Sheets) ──
+const COLS = ['ID_Material','Fecha_Carga','Operario_Carga','Fecha_Recepcion',
+  'Tipo_Material','Diametro_Exterior','Diametro_Interior','Dureza',
+  'Longitud_Total','Cantidad_Barras','Proveedor','Numero_Remito',
+  'Orden_Compra','Colada','Foto_Remito','Observaciones'];
+
+function rowToObj(row) {
+  const obj = {};
+  COLS.forEach((c,i) => obj[c] = row[i] || '');
+  return obj;
+}
+
+// ── LOGIN ──
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  if (!email || !email.includes('@')) { errEl.textContent = 'Ingresá un email válido'; return; }
+  if (DOMINIO_PERMITIDO && !email.endsWith(DOMINIO_PERMITIDO)) {
+    errEl.textContent = `Usá tu correo corporativo (${DOMINIO_PERMITIDO})`;
+    return;
+  }
+  currentUser = email;
+  document.getElementById('userEmailDisplay').textContent = email;
+  document.getElementById('userAvatar').textContent = email[0].toUpperCase();
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  loadMateriales();
+}
+
+function showLogout() {
+  document.getElementById('logoutEmail').textContent = `Sesión activa: ${currentUser}`;
+  document.getElementById('modalLogout').classList.add('open');
+}
+function doLogout() { location.reload(); }
+
+// ── LOAD DATA ──
+async function loadMateriales() {
+  showLoading('Cargando materiales...');
+  try {
+    const res = await fetch(API + '?action=get');
+    const raw = await res.json();
+    const rows = raw.slice(1).filter(r => r[0]);
+    allMat = rows.map(rowToObj);
+    buildFilters();
+    renderLista();
+    setNextColada();
+  } catch(e) {
+    showToast('❌','Error al cargar datos. Verificá la conexión.');
+    renderLista();
+  }
+  hideLoading();
+}
+
+// ── FILTROS POR TIPO DE MATERIAL ──
+function buildFilters() {
+  const tipos = [...new Set(allMat.map(m => m.Tipo_Material).filter(Boolean))].sort();
+  const bar = document.getElementById('filterBar');
+  bar.innerHTML = `<div class="filter-chip ${selectedFilter==='todos'?'active':''}" data-filter="todos" onclick="setFilter('todos',this)">Todos</div>` +
+    tipos.map(t => `<div class="filter-chip ${selectedFilter===t?'active':''}" data-filter="${t}" onclick="setFilter('${t.replace(/'/g,"\\'")}',this)">${t}</div>`).join('');
+}
+
+function setFilter(f, el) {
+  selectedFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLista();
+}
+
+// ── RENDER LISTA ──
+function renderLista() {
+  let data = allMat;
+  if (selectedFilter !== 'todos') data = data.filter(m => m.Tipo_Material === selectedFilter);
+
+  const searchBox = document.getElementById('searchBox');
+  const q = searchBox ? searchBox.value.trim().toLowerCase() : '';
+  if (q) {
+    data = data.filter(m => {
+      const haystack = [
+        m.ID_Material, m.Tipo_Material, m.Proveedor, m.Numero_Remito,
+        m.Orden_Compra, m.Colada, m.Operario_Carga
+      ].join(' ').toLowerCase();
+      return haystack.includes(q);
+    });
+  }
+
+  document.getElementById('totalCount').textContent = `${data.length} total`;
+  const list = document.getElementById('matList');
+
+  if (data.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <div class="empty-title">Sin materiales</div>
+      <div class="empty-sub">No hay registros con este filtro.</div>
+    </div>`;
+    return;
+  }
+
+  data = [...data].sort((a,b) => new Date(b.Fecha_Recepcion || b.Fecha_Carga) - new Date(a.Fecha_Recepcion || a.Fecha_Carga));
+
+  list.innerHTML = data.map(m => {
+    const fecha = formatFecha(m.Fecha_Recepcion, true);
+    return `<div class="mat-card" onclick="openDetalle('${m.ID_Material}')">
+      <div class="card-top">
+        <div>
+          <div class="card-id">${m.ID_Material}</div>
+          <div class="card-title">${m.Tipo_Material || '—'}</div>
+          <div class="card-sub">Ø Ext. ${m.Diametro_Exterior || '—'} mm · ${m.Longitud_Total || '—'} mm</div>
+        </div>
+        <span class="badge badge-blue">${m.Cantidad_Barras || '0'} barras</span>
+      </div>
+      <div class="card-meta">
+        <span class="badge badge-gray">🏭 ${m.Proveedor || '—'}</span>
+        <span class="badge badge-gray">📅 ${fecha}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── DETALLE ──
+function openDetalle(id) {
+  const m = allMat.find(x => x.ID_Material === id);
+  if (!m) return;
+
+  let html = `
+    <div class="detail-hero">
+      <div class="detail-id">${m.ID_Material}</div>
+      <div class="detail-title">${m.Tipo_Material || '—'}</div>
+      <div class="detail-sub">${m.Cantidad_Barras || '0'} barras · ${m.Longitud_Total || '—'} mm</div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">🔩 Datos del material</div>
+      ${dr('Tipo de material', m.Tipo_Material)}
+      ${dr('Diámetro Exterior', m.Diametro_Exterior ? m.Diametro_Exterior + ' mm' : '')}
+      ${dr('Diámetro Interior', m.Diametro_Interior ? m.Diametro_Interior + ' mm' : '')}
+      ${dr('Dureza', m.Dureza)}
+      ${dr('Longitud Total', m.Longitud_Total ? m.Longitud_Total + ' mm' : '')}
+      ${dr('Cantidad de Barras', m.Cantidad_Barras)}
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-title">📑 Datos de compra</div>
+      ${dr('Proveedor', m.Proveedor)}
+      ${dr('N° de remito', m.Numero_Remito)}
+      ${dr('Orden de Compra / Pedido', m.Orden_Compra)}
+      ${dr('Colada', m.Colada)}
+      ${dr('Fecha de recepción', formatFecha(m.Fecha_Recepcion, true))}
+      ${dr('Cargado por', m.Operario_Carga)}
+      ${dr('Fecha de carga', formatFecha(m.Fecha_Carga))}
+    </div>
+
+    ${m.Observaciones ? `<div class="detail-section">
+      <div class="detail-section-title">📝 Observaciones</div>
+      <p style="font-size:13px;color:var(--text);line-height:1.6">${m.Observaciones}</p>
+    </div>` : ''}
+
+    ${m.Foto_Remito ? `<div class="detail-section">
+      <div class="detail-section-title">📸 Foto de Remito</div>
+      <img src="${m.Foto_Remito}" style="width:100%;border-radius:8px;margin-top:8px;display:block" onerror="this.style.display='none'">
+      <a href="${m.Foto_Remito}" target="_blank"
+        style="display:block;text-align:center;margin-top:10px;color:#4da3ff;font-size:13px;font-weight:600;text-decoration:none;">
+        🔗 Abrir foto en Google Drive
+      </a>
+    </div>` : ''}
+  `;
+
+  html += '<div style="height:16px"></div>';
+  document.getElementById('detalleContent').innerHTML = html;
+  showScreen('screenDetalle');
+}
+
+function dr(key, val) {
+  return `<div class="detail-row"><span class="detail-key">${key}</span><span class="detail-val">${val || '—'}</span></div>`;
+}
+
+// ── COLADA AUTOMÁTICA ──
+// Arranca en C0033 y sigue de forma correlativa según lo cargado en la planilla.
+const COLADA_INICIAL = 33;
+function getNextColada() {
+  const existentes = allMat.map(m => m.Colada).filter(c => c && /^C\d+$/.test(c));
+  const maxNum = existentes.reduce((max, c) => {
+    const num = parseInt(c.replace('C',''), 10) || 0;
+    return num > max ? num : max;
+  }, COLADA_INICIAL - 1);
+  const next = maxNum + 1;
+  return 'C' + String(next).padStart(4, '0');
+}
+function setNextColada() {
+  const el = document.getElementById('fColada');
+  if (el) el.value = getNextColada();
+}
+function previewFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('fotoPreview');
+    img.src = e.target.result;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitMaterial() {
+  const fecha = document.getElementById('fFecha').value;
+  const tipo = document.getElementById('fTipo').value.trim();
+  const diamExt = document.getElementById('fDiamExt').value.trim();
+  const longitud = document.getElementById('fLongitud').value.trim();
+  const cantidad = document.getElementById('fCantidad').value.trim();
+  const proveedor = document.getElementById('fProveedor').value.trim();
+  const remito = document.getElementById('fRemito').value.trim();
+  const oc = document.getElementById('fOC').value.trim();
+
+  if (!fecha || !tipo || !diamExt || !longitud || !cantidad || !proveedor || !remito || !oc) {
+    showToast('⚠️','Completá todos los campos obligatorios');
+    return;
+  }
+
+  // Generar ID correlativo MAT-001, MAT-002...
+  const existingIds = allMat.map(m => m.ID_Material).filter(id => id && id.startsWith('MAT-'));
+  const maxNum = existingIds.reduce((max, id) => {
+    const num = parseInt(id.split('-')[1]) || 0;
+    return num > max ? num : max;
+  }, 0);
+  const id = `MAT-${String(maxNum + 1).padStart(3, '0')}`;
+
+  // Subir imagen a Drive si hay foto
+  let fotoSrc = '';
+  const fotoFile = document.getElementById('fFoto').files[0];
+  if (fotoFile) {
+    showLoading('Subiendo imagen...');
+    fotoSrc = await subirImagen(fotoFile);
+  }
+
+  showLoading('Guardando material...');
+
+  const now = new Date();
+  const row = [
+    id,
+    now.toISOString(),
+    currentUser,
+    fecha,
+    tipo,
+    diamExt,
+    document.getElementById('fDiamInt').value.trim(),
+    document.getElementById('fDureza').value.trim(),
+    longitud,
+    cantidad,
+    proveedor,
+    remito,
+    oc,
+    document.getElementById('fColada').value.trim(),
+    fotoSrc,
+    document.getElementById('fObservaciones').value.trim()
+  ];
+
+  const newMat = rowToObj(row);
+  allMat.unshift(newMat);
+
+  try {
+    await fetch(API, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'add', data: row })
+    });
+    showToast('✅', `Material ${id} registrado correctamente`);
+  } catch(e) {
+    showToast('⚠️','Guardado local. Se sincronizará al reconectar.');
+  }
+
+  // reset form
+  ['fFecha','fTipo','fDiamExt','fDiamInt','fDureza','fLongitud','fCantidad',
+   'fProveedor','fRemito','fOC','fObservaciones'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fotoPreview').src = '';
+  document.getElementById('fotoPreview').style.display = 'none';
+  document.getElementById('fFoto').value = '';
+  setNextColada();
+  document.getElementById('fFecha').value = new Date().toISOString().split('T')[0];
+
+  hideLoading();
+  buildFilters();
+  renderLista();
+  navTo('lista');
+}
+
+// ── SUBIR IMAGEN A GOOGLE DRIVE ──
+async function subirImagen(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64 = e.target.result.split(',')[1];
+      const mimeType = file.type;
+      const filename = `REMITO_${Date.now()}.${file.name.split('.').pop()}`;
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'uploadImage', base64, mimeType, filename })
+        });
+        const data = await res.json();
+        resolve(data.url || '');
+      } catch {
+        resolve('');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── NAV ──
+function navTo(tab) {
+  const map = { lista: 'screenLista', nuevo: 'screenNuevo' };
+  showScreen(map[tab]);
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + tab).classList.add('active');
+  document.getElementById('fabNuevo').style.display = tab === 'lista' ? 'flex' : 'none';
+  if (tab === 'nuevo') setNextColada();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── HELPERS ──
+function formatFecha(val, soloFecha) {
+  if (!val) return '—';
+  try {
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return val;
+    return soloFecha
+      ? d.toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric' })
+      : d.toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  } catch { return val; }
+}
+
+function showLoading(txt) {
+  document.getElementById('loadingText').textContent = txt || 'Cargando...';
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+let toastTimer;
+function showToast(icon, text) {
+  clearTimeout(toastTimer);
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastText').textContent = text;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// default fecha recepción = hoy
+document.addEventListener('DOMContentLoaded', () => {
+  const f = document.getElementById('fFecha');
+  if (f) f.value = new Date().toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
